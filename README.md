@@ -59,7 +59,12 @@ O flutter doctor vai avisar que falta o Android SDK. Podes ignorar, porque só �
 
 SB_URL="https://wufviqxudwydfjqwhjei.supabase.co"
 SB_KEY="sb_publishable_zjK4LmqG3Ce7PzlW9tfeJA_sHyNWqqJ"
-3. Utilizador de teste (criado em Supabase → Authentication → Users → Add user, com Auto Confirm User). Não uses a password real da tua conta.
+5. Utilizador de teste (criado em Supabase → Authentication → Users → Add user, com Auto Confirm User). Não uses a password real da tua conta.
 
 EM="email_do_utilizador_de_teste"
 PW="password_do_utilizador_de_teste"
+
+6. Guardar no vscode para o github as alterações
+
+git push
+git push -u origin HEAD
