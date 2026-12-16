@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -14,8 +15,12 @@ class NavigationScreen extends StatefulWidget {
 
 class _NavigationScreenState extends State<NavigationScreen> {
   // Controladores para o utilizador escrever a origem e o destino
-  final TextEditingController origemController = TextEditingController(text: 'Lisboa');
-  final TextEditingController destinoController = TextEditingController(text: 'Porto');
+  final TextEditingController origemController = TextEditingController(
+    text: 'Lisboa',
+  );
+  final TextEditingController destinoController = TextEditingController(
+    text: 'Porto',
+  );
 
   // Coordenadas padrão (exemplo: Lisboa -> Porto)
   // No futuro podes usar um serviço de Geocoding, mas para já podes testar com estas ou coordenadas dinâmicas
@@ -33,28 +38,29 @@ class _NavigationScreenState extends State<NavigationScreen> {
       aCarregar = true;
     });
 
-    // Aqui podes ajustar as coordenadas conforme os inputs se quiseres ligar a cidades reais
-    // Por enquanto, usamos o endpoint do OSRM para calcular entre os pontos definidos
     final url = Uri.parse(
-      'https://router.project-osrm.org/route/v1/driving/${origemCoords.longitude},${origemCoords.latitude};${destinoCoords.longitude},${destinoCoords.latitude}?overview=full&geometries=geojson'
+      'https://router.project-osrm.org/route/v1/driving/${origemCoords.longitude},${origemCoords.latitude};${destinoCoords.longitude},${destinoCoords.latitude}?overview=full&geometries=geojson',
     );
 
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         // Verifica se o OSRM encontrou rotas
         if ((data['routes'] as List).isNotEmpty) {
           final route = data['routes'][0];
-          
+
           final distancia = route['distance'] / 1000; // de metros para km
           final duracao = route['duration'] / 60; // de segundos para minutos
 
           // Extrai os pontos reais da estrada devolvidos pelo OSRM
           final List coordinates = route['geometry']['coordinates'];
           final List<LatLng> pontosMapeados = coordinates.map((coord) {
-            return LatLng(coord[1], coord[0]); // OSRM devolve [lon, lat], o Flutter Map quer [lat, lon]
+            return LatLng(
+              coord[1],
+              coord[0],
+            ); // OSRM devolve [lon, lat], o Flutter Map quer [lat, lon]
           }).toList();
 
           setState(() {
@@ -89,22 +95,25 @@ class _NavigationScreenState extends State<NavigationScreen> {
     }
 
     try {
-      await Supabase.instance.client.from('viagens').insert({
+      await Supabase.instance.client.from('trips').insert({
         'user_id': user.id,
-        'origem': origemController.text,
-        'destino': destinoController.text,
-        'data_viagem': DateTime.now().toIso8601String().split('T')[0],
-        'km': distanciaKm?.round() ?? 0,
-        'carga': 24.0, // Podes ligar a um input de peso da carga do camião se tiveres
-        'peso_camiao': 40.0,
-        'altura': 4.0,
-        'largura': 2.5,
-        'comprimento': 16.5,
-        'estado': 'Concluída',
+        'origin': origemController.text,
+        'destination': destinoController.text,
+        'trip_date': DateTime.now().toIso8601String().split('T')[0],
+        'distance_km': distanciaKm?.round() ?? 0,
+        'cargo_weight': 24.0,
+        'truck_weight': 40.0,
+        'height': 4.0,
+        'width': 2.5,
+        'length': 16.5,
       });
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Viagem guardada no histórico com sucesso! 🦾'), backgroundColor: Colors.green),
+        const SnackBar(
+          content: Text('Viagem guardada no histórico com sucesso!'),
+          backgroundColor: Colors.green,
+        ),
       );
     } catch (e) {
       _mostrarErro('Erro ao guardar na base de dados: $e');
@@ -144,7 +153,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
                 ElevatedButton.icon(
                   onPressed: aCarregar ? null : procurarNavegacaoOSRM,
                   icon: const Icon(Icons.search),
-                  label: Text(aCarregar ? 'A calcular rota...' : 'Procurar Navegação'),
+                  label: Text(
+                    aCarregar ? 'A calcular rota...' : 'Procurar Navegação',
+                  ),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size.fromHeight(45),
                     backgroundColor: Colors.blue,
@@ -166,15 +177,23 @@ class _NavigationScreenState extends State<NavigationScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Distância: ${distanciaKm!.toStringAsFixed(1)} km', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      Text('Tempo estimado: ${duracaoMin!.toStringAsFixed(0)} min'),
+                      Text(
+                        'Distância: ${distanciaKm!.toStringAsFixed(1)} km',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        'Tempo estimado: ${duracaoMin!.toStringAsFixed(0)} min',
+                      ),
                     ],
                   ),
                   ElevatedButton.icon(
                     onPressed: guardarViagemNoHistorico,
                     icon: const Icon(Icons.save),
                     label: const Text('Guardar'),
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                    ),
                   ),
                 ],
               ),
